@@ -1,0 +1,31 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+.venv/
+venv/
+env/
+
+# IDE & OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.tmp
+
+# Heavy model weights & MRI volumes (share via GitHub Releases / BraTS 2021)
+best_3d_unet.pth
+demo_patients/
+cache/
+*.tar
+*.zip
+
+# Local working prompts & scratch files
+antigravity_*.md
+gemini-code-*.md
+başarılı_test.png
+başarısız_test.png
+sunum_ekran_goruntuleri/

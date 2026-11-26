@@ -1,0 +1,132 @@
+{
+  "project_title": "3B Çok Sekanslı Beyin MR Tümör Segmentasyonu ve İnteraktif 3B Görselleştirme",
+  "project_subtitle": "BraTS 2021 veri seti üzerinde 3B Residual U-Net ile çok sekanslı tümör alt bölge segmentasyonu ve gerçek zamanlı 3B WebGL inceleme platformu",
+  "dataset": {
+    "name": "BraTS 2021 (RSNA-ASNR-MICCAI)",
+    "total_patients": 1251,
+    "train_count": 875,
+    "val_count": 187,
+    "test_count": 189,
+    "split_ratio": "Hasta bazlı %70 / %15 / %15",
+    "modalities": ["FLAIR", "T1ce", "T1", "T2"],
+    "volume_shape": "240 × 240 × 155",
+    "voxel_spacing": "1.0 mm³ (İzotropik)",
+    "regions": [
+      {
+        "code": "WT",
+        "name": "Whole Tumor (Toplam Tümör)",
+        "description": "Ödem + Nekrotik Çekirdek + Aktif Tümör (ED + NCR + ET)",
+        "color": "#10B981"
+      },
+      {
+        "code": "TC",
+        "name": "Tumor Core (Tümör Çekirdeği)",
+        "description": "Nekrotik Çekirdek + Aktif Tümör (NCR + ET)",
+        "color": "#EF233C"
+      },
+      {
+        "code": "ET",
+        "name": "Enhancing Tumor (Aktif Tümör)",
+        "description": "Kontrast madde tutan aktif tümör dokusu",
+        "color": "#FFB703"
+      }
+    ]
+  },
+  "model": {
+    "architecture": "3B Residual U-Net (MONAI)",
+    "parameters": "19.22M",
+    "channels": "(32, 64, 128, 256, 512)",
+    "strides": "(2, 2, 2, 2)",
+    "num_res_units": 2,
+    "normalization": "InstanceNorm3d",
+    "patch_size": "128 × 128 × 128",
+    "loss_function": "DiceCELoss (sigmoid=True)",
+    "optimizer": "AdamW (lr = 1e-4)",
+    "scheduler": "CosineAnnealingLR (50 Epoch)",
+    "hardware": "NVIDIA A100 40GB (bfloat16)",
+    "input_channel_order": ["FLAIR", "T1ce", "T1", "T2"],
+    "output_channel_order": ["TC", "WT", "ET"]
+  },
+  "best_metrics": {
+    "epoch": 50,
+    "train_loss": 0.1480,
+    "mean_dice": 0.8745,
+    "dice_wt": 0.9086,
+    "dice_tc": 0.8804,
+    "dice_et": 0.8346
+  },
+  "milestones": [
+    {
+      "epoch": 2,
+      "train_loss": 0.9131,
+      "mean_dice": 0.2023,
+      "dice_wt": 0.4124,
+      "dice_tc": 0.1794,
+      "dice_et": 0.0151,
+      "note": "İlk ısınma aşaması: Model genel beyin dokusu ile ödem sınırlarını ayırmaya başlıyor."
+    },
+    {
+      "epoch": 6,
+      "train_loss": 0.6179,
+      "mean_dice": 0.5901,
+      "dice_wt": 0.8466,
+      "dice_tc": 0.6121,
+      "dice_et": 0.3115,
+      "note": "Hızlı öğrenme sıçraması: WT skoru 0.84'ü geçiyor, aktif tümör (ET) belirginleşiyor."
+    },
+    {
+      "epoch": 12,
+      "train_loss": 0.2332,
+      "mean_dice": 0.8220,
+      "dice_wt": 0.8769,
+      "dice_tc": 0.8125,
+      "dice_et": 0.7765,
+      "note": "Yüksek doğruluk eşiği: Tüm alt bölgelerde 0.77+ Dice başarısı yakalanıyor."
+    },
+    {
+      "epoch": 14,
+      "train_loss": 0.2155,
+      "mean_dice": 0.8329,
+      "dice_wt": 0.8863,
+      "dice_tc": 0.8253,
+      "dice_et": 0.7871,
+      "note": "Dengeli yakınsama: Çekirdek (TC) ve aktif tümör (ET) sınırları netleşiyor."
+    },
+    {
+      "epoch": 20,
+      "train_loss": 0.1873,
+      "mean_dice": 0.8467,
+      "dice_wt": 0.8971,
+      "dice_tc": 0.8374,
+      "dice_et": 0.8056,
+      "note": "ET 0.80 barajını aşıyor; WT 0.90 sınırına yaklaşıyor."
+    },
+    {
+      "epoch": 30,
+      "train_loss": 0.1647,
+      "mean_dice": 0.8626,
+      "dice_wt": 0.9037,
+      "dice_tc": 0.8614,
+      "dice_et": 0.8229,
+      "note": "İnce ayar fazı: CosineAnnealingLR ile kararlı performans artışı."
+    },
+    {
+      "epoch": 38,
+      "train_loss": 0.1519,
+      "mean_dice": 0.8700,
+      "dice_wt": 0.9069,
+      "dice_tc": 0.8711,
+      "dice_et": 0.8320,
+      "note": "Ortalama Dice 0.8700 seviyesine ulaşıyor; kayıp değeri 0.15 bandında."
+    },
+    {
+      "epoch": 50,
+      "train_loss": 0.1480,
+      "mean_dice": 0.8745,
+      "dice_wt": 0.9086,
+      "dice_tc": 0.8804,
+      "dice_et": 0.8346,
+      "note": "En iyi model (best_3d_unet.pth): En yüksek doğrulama başarısı kaydedildi."
+    }
+  ]
+}
