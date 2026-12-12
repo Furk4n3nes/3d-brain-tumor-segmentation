@@ -1,0 +1,1014 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NeuroSeg 3D — 10 Slaytlık Akademik Sunum &amp; Canlı 3B Laboratuvar</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css?v=4" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.168.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.168.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <!-- TOP PRESENTATION BAR -->
+  <header class="deck-topbar" id="deck-topbar">
+    <div class="topbar-left">
+      <button type="button" class="brand-btn" data-goto="0" title="1. Slayta Git">
+        <span class="brand-mark" aria-hidden="true">3B</span>
+        <span class="brand-title">NeuroSeg 3D</span>
+      </button>
+      <span class="topbar-sep" aria-hidden="true"></span>
+      <span class="slide-category-badge" id="topbar-category">GİRİŞ &amp; ÖZET</span>
+    </div>
+
+    <nav class="topbar-pills" aria-label="Hızlı Bölüm Geçişi">
+      <button type="button" class="nav-pill active" data-goto="0" data-range="0-0">Giriş</button>
+      <button type="button" class="nav-pill" data-goto="1" data-range="1-3">Klinik &amp; MR</button>
+      <button type="button" class="nav-pill" data-goto="4" data-range="4-6">Mimari &amp; Test</button>
+      <button type="button" class="nav-pill" data-goto="7" data-range="7-7">Doktor vs Model</button>
+      <button type="button" class="nav-pill" data-goto="8" data-range="8-8">Canlı 3B</button>
+      <button type="button" class="nav-pill" data-goto="9" data-range="9-9">2B Kesit</button>
+    </nav>
+
+    <div class="topbar-right">
+      <span class="slide-counter" id="slide-counter">01 / 10</span>
+      <button type="button" id="btn-overview-grid" class="topbar-btn" title="Slayt Haritası (G)">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+        <span>Slayt Haritası</span>
+      </button>
+      <button type="button" id="btn-browser-fullscreen" class="topbar-btn" title="Tam Ekran (F)">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+        <span>Tam Ekran</span>
+      </button>
+    </div>
+
+    <div class="deck-progress-track" aria-hidden="true">
+      <div class="deck-progress-fill" id="deck-progress-fill" style="width: 11.11%;"></div>
+    </div>
+  </header>
+
+  <!-- 9-SLIDE DECK STAGE -->
+  <main class="deck-stage" id="deck-stage">
+
+    <!-- SLAYT 1: KAPAK VE YÖNETİCİ ÖZETİ -->
+    <section class="slide active" data-slide="0" data-category="GİRİŞ &amp; ÖZET" data-title="Kapak ve Yönetici Özeti">
+      <div class="slide-inner slide-center">
+        <div class="hero-card stagger-item">
+          <div class="hero-badge-row stagger-item">
+            <span class="pill pill-navy">BraTS 2021 Klinik Veri Seti</span>
+            <span class="pill pill-amber">MONAI 3B Residual U-Net (19.22M)</span>
+            <span class="pill pill-cream">Gerçek Zamanlı 3B WebGL &amp; Marching Cubes</span>
+          </div>
+          <h1 id="project-title" class="hero-title stagger-item">
+            3B Çok Sekanslı Beyin MR Tümör Segmentasyonu ve İnteraktif 3B Görselleştirme
+          </h1>
+          <p id="project-subtitle" class="hero-subtitle stagger-item">
+            BraTS 2021 veri seti üzerinde eğitilen 3B Residual U-Net mimarisi ile otomatik tümör alt bölge tespiti ve gerçek zamanlı WebGL inceleme platformu.
+          </p>
+
+          <div class="kpi-grid stagger-item">
+            <div class="kpi-card kpi-primary">
+              <div class="kpi-label">Ortalama Doğrulama Dice</div>
+              <div class="kpi-value" id="kpi-mean-dice" data-target="0.8745">0.8745</div>
+              <div class="kpi-meta" id="kpi-best-epoch">Epoch 50 · En İyi Model</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label"><span class="dot dot-wt"></span>Whole Tumor (WT)</div>
+              <div class="kpi-value" id="kpi-wt-dice" data-target="0.9086">0.9086</div>
+              <div class="kpi-meta">Ödem + Çekirdek + Aktif Tümör</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label"><span class="dot dot-tc"></span>Tumor Core (TC)</div>
+              <div class="kpi-value" id="kpi-tc-dice" data-target="0.8804">0.8804</div>
+              <div class="kpi-meta">Nekrotik Çekirdek + Aktif Tümör</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label"><span class="dot dot-et"></span>Enhancing Tumor (ET)</div>
+              <div class="kpi-value" id="kpi-et-dice" data-target="0.8346">0.8346</div>
+              <div class="kpi-meta">Kontrast Tutan Aktif Doku</div>
+            </div>
+          </div>
+
+          <div class="hero-cta-row stagger-item">
+            <button type="button" class="btn-primary btn-auto" data-goto="1">
+              Sunuma Başla →
+            </button>
+            <button type="button" class="btn-outline btn-lg" data-goto="8">
+              Doğrudan 3B Laboratuvara Git
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLAYT 2: MR ÖNCESİ KLİNİK HAZIRLIK & KAN-BEYİN BARİYERİ -->
+    <section class="slide" data-slide="1" data-category="KLİNİK TEMELLER" data-title="MR Öncesi Klinik Hazırlık & BBB">
+      <div class="slide-inner">
+        <div class="slide-header stagger-item">
+          <span class="card-eyebrow">KLİNİK HAZIRLIK &amp; MR FİZİĞİ</span>
+          <h2 class="slide-title">MR Öncesi Klinik Hazırlık — Doktorlar Tümörü Nasıl Belirgin Hale Getirir?</h2>
+        </div>
+
+        <div class="slide2-layout">
+          <div class="timeline-col">
+            <div class="timeline-step stagger-item">
+              <div class="step-num">01</div>
+              <div class="step-body">
+                <h3>Damar Yolu ve Kontrast Madde (Gadolinyum — GBCA)</h3>
+                <p>Çekim öncesinde böbrek fonksiyonları (<strong>eGFR / kreatinin</strong>) kontrol edilir; ardından hastaya damar yolundan paramanyetik <strong>Gadolinyum bazlı kontrast madde</strong> uygulanır.</p>
+              </div>
+            </div>
+
+            <div class="timeline-step stagger-item">
+              <div class="step-num">02</div>
+              <div class="step-body">
+                <h3>Kan-Beyin Bariyeri (BBB) Mekanizması</h3>
+                <p>Sağlıklı beyin damarları sıkı bağlantılarla Gadolinyum geçişini engeller. Hızlı büyüyen tümörlerdeki bozuk yeni damarlar (<strong>anjiyogenez</strong>) kontrastı sızdırır ve <strong>T1ce</strong>'de parlak bir halka oluşturur.</p>
+              </div>
+            </div>
+
+            <div class="timeline-step stagger-item">
+              <div class="step-num">03</div>
+              <div class="step-body">
+                <h3>Sıvı Baskılama (FLAIR Fiziği)</h3>
+                <p>Normal T2'de parlak çıkan beyin-omurilik sıvısı (BOS), tümör ödemiyle karışabilir. <strong>Inversion Recovery RF darbesi</strong> ile normal su sinyali bastırılır; yalnızca patolojik ödem parlar.</p>
+              </div>
+            </div>
+
+            <div class="timeline-step highlight-step stagger-item">
+              <div class="step-num">04</div>
+              <div class="step-body">
+                <h3>Ön İşleme ve Radyolog İş Yükü</h3>
+                <p>Kafatası temizleme (<em>Skull Stripping</em>), 4 sekansın hizalanması (<em>Co-registration</em>) ve <code>1×1×1 mm³</code> örnekleme yapılır. 155 kesitin elle çizimi <strong>45–90 dk</strong> sürerken, 3B U-Net bunu <strong>~3.6 sn</strong>'de tamamlar.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="card bbb-card stagger-item">
+            <div class="card-header">
+              <span class="card-eyebrow">BİYOFİZİKSEL MEKANİZMA</span>
+              <h3 class="card-title">Kan-Beyin Bariyeri (BBB) &amp; Kontrast Sızıntısı</h3>
+            </div>
+
+            <svg class="bbb-svg" viewBox="0 0 520 380" role="img" aria-label="Sağlıklı ve Tümörlü Damarda Kan-Beyin Bariyeri Karşılaştırması">
+              <defs>
+                <linearGradient id="vesselGrad" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stop-color="#B91C1C"/>
+                  <stop offset="50%" stop-color="#DC2626"/>
+                  <stop offset="100%" stop-color="#991B1B"/>
+                </linearGradient>
+                <radialGradient id="tumorGlow" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#FFB703" stop-opacity="0.7"/>
+                  <stop offset="60%" stop-color="#F59E0B" stop-opacity="0.22"/>
+                  <stop offset="100%" stop-color="#F59E0B" stop-opacity="0"/>
+                </radialGradient>
+              </defs>
+
+              <g transform="translate(16, 12)">
+                <rect x="0" y="0" width="488" height="162" rx="14" fill="#FAF7F2" stroke="#E5DDD0"/>
+                <text x="16" y="26" font-family="Plus Jakarta Sans, sans-serif" font-size="13" font-weight="700" fill="#183A63">A. SAĞLIKLI BEYİN DAMARI (Sıkı Kan-Beyin Bariyeri)</text>
+                <text x="16" y="43" font-family="Inter, sans-serif" font-size="11" fill="#5A6472">Sıkı endotel bağlantıları Gadolinyum (Gd³⁺) iyonlarının dokuya geçmesini engeller → Normal doku parlamaz</text>
+                <rect x="16" y="56" width="456" height="92" rx="10" fill="#F1ECE2"/>
+                <text x="340" y="74" font-family="Inter, sans-serif" font-size="10.5" font-weight="600" fill="#64748B">Sağlıklı Beyin Dokusu</text>
+                <rect x="16" y="84" width="456" height="36" fill="url(#vesselGrad)" opacity="0.9"/>
+                <rect x="16" y="79" width="456" height="6" fill="#183A63"/>
+                <rect x="16" y="119" width="456" height="6" fill="#183A63"/>
+                <g fill="#E2E8F0">
+                  <rect x="75" y="80" width="8" height="4" rx="1"/><rect x="145" y="80" width="8" height="4" rx="1"/>
+                  <rect x="215" y="80" width="8" height="4" rx="1"/><rect x="285" y="80" width="8" height="4" rx="1"/>
+                  <rect x="355" y="80" width="8" height="4" rx="1"/><rect x="425" y="80" width="8" height="4" rx="1"/>
+                </g>
+                <circle class="gd-flow" cx="60" cy="102" r="5" fill="#FFB703"/>
+                <circle class="gd-flow gd-delay-1" cx="150" cy="96" r="5" fill="#FFB703"/>
+                <circle class="gd-flow gd-delay-2" cx="240" cy="107" r="5" fill="#FFB703"/>
+                <circle class="gd-flow gd-delay-3" cx="330" cy="99" r="5" fill="#FFB703"/>
+                <text x="26" y="140" font-family="Inter, sans-serif" font-size="10.5" font-weight="600" fill="#10B981">✓ Bariyer sağlam: Kontrast madde damar içinde kalır</text>
+              </g>
+
+              <g transform="translate(16, 192)">
+                <rect x="0" y="0" width="488" height="176" rx="14" fill="#FFFBF4" stroke="#E5C89B"/>
+                <text x="16" y="26" font-family="Plus Jakarta Sans, sans-serif" font-size="13" font-weight="700" fill="#B45309">B. TÜMÖRLÜ BÖLGE (Bozulmuş Bariyer &amp; Anjiyogenez)</text>
+                <text x="16" y="43" font-family="Inter, sans-serif" font-size="11" fill="#5A6472">Geçirgen endotel aralıklarından Gadolinyum aktif tümör çeperine sızar → T1ce'de parlak halka (ET)</text>
+                <rect x="16" y="56" width="456" height="106" rx="10" fill="#FDF2E9"/>
+                <ellipse cx="250" cy="90" rx="110" ry="38" fill="url(#tumorGlow)" class="svg-pulse"/>
+                <rect x="16" y="92" width="456" height="36" fill="url(#vesselGrad)" opacity="0.9"/>
+                <rect x="16" y="87" width="115" height="6" fill="#183A63"/>
+                <rect x="165" y="87" width="55" height="6" fill="#183A63"/>
+                <rect x="260" y="87" width="60" height="6" fill="#183A63"/>
+                <rect x="360" y="87" width="112" height="6" fill="#183A63"/>
+                <rect x="16" y="127" width="456" height="6" fill="#183A63"/>
+                <circle class="gd-leak" cx="148" cy="86" r="5.5" fill="#FFB703" stroke="#FFFFFF" stroke-width="1"/>
+                <circle class="gd-leak gd-delay-1" cx="240" cy="86" r="5.5" fill="#FFB703" stroke="#FFFFFF" stroke-width="1"/>
+                <circle class="gd-leak gd-delay-2" cx="340" cy="86" r="5.5" fill="#FFB703" stroke="#FFFFFF" stroke-width="1"/>
+                <text x="200" y="72" font-family="Plus Jakarta Sans, sans-serif" font-size="11" font-weight="700" fill="#B45309">Gd³⁺ Sızıntısı → Parlak T1ce Halkası</text>
+                <text x="26" y="151" font-family="Inter, sans-serif" font-size="10.5" font-weight="600" fill="#EF233C">✦ Aktif tümör çeperi (ET) parlarken damarsız merkez (NCR) koyu kalır</text>
+              </g>
+            </svg>
+
+            <div class="bbb-footer-stat">
+              <div class="stat-chip">
+                <span>Manuel Radyolog Çizimi</span>
+                <strong>45 – 90 dk</strong>
+              </div>
+              <div class="stat-arrow">→</div>
+              <div class="stat-chip stat-chip-navy">
+                <span>3B Residual U-Net Çıkarımı</span>
+                <strong>~3.6 saniye</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLAYT 3: NEDEN 4 (VEYA 5) DOSYA? -->
+    <section class="slide" data-slide="2" data-category="KLİNİK TEMELLER" data-title="Neden 4 (veya 5) MR Dosyası?">
+      <div class="slide-inner">
+        <div class="slide-header stagger-item">
+          <span class="card-eyebrow">ÇOK SEKANSLI (MULTI-PARAMETRIC) MR MANTIĞI</span>
+          <h2 class="slide-title">Bir Beyin MR'ı Neden 4 (veya 5) Dosyadan Oluşur?</h2>
+        </div>
+
+        <div class="card concept-banner stagger-item">
+          <div class="concept-left">
+            <h3>Neden Tek Bir MR Görüntüsü Yetmez?</h3>
+            <p>
+              Bir beyin tümörü homojen tek bir kitle değildir; içinde <strong>ödem (su tutulumu)</strong>,
+              <strong>ölü/nekrotik çekirdek</strong> ve <strong>kanlanan aktif çeper</strong> bir arada bulunur.
+              Tek bir MR fiziği bu 3 farklı dokuyu aynı anda yüksek kontrastla ayıramadığı için cihaz aynı seansta
+              beynin <strong>4 farklı biyofiziksel hacmini</strong> (<code>4 × 240 × 240 × 155</code>) kaydeder.
+            </p>
+          </div>
+          <div class="tensor-visual">
+            <div class="tensor-stack">
+              <span class="t-layer t-flair">FLAIR</span>
+              <span class="t-layer t-t1ce">T1ce</span>
+              <span class="t-layer t-t1">T1</span>
+              <span class="t-layer t-t2">T2</span>
+            </div>
+            <span class="tensor-caption">4 Kanal × 240 × 240 × 155</span>
+          </div>
+        </div>
+
+        <div class="compare-grid">
+          <article class="card compare-card compare-train stagger-item">
+            <div class="compare-head">
+              <span class="pill pill-amber">EĞİTİM &amp; DOĞRULAMA AŞAMASI</span>
+              <h3>5 Dosya (4 MR Girdisi + 1 Doktor Cevap Anahtarı)</h3>
+            </div>
+            <div class="file-flow">
+              <div class="file-chip"><code>_flair.nii.gz</code></div>
+              <div class="file-chip"><code>_t1ce.nii.gz</code></div>
+              <div class="file-chip"><code>_t1.nii.gz</code></div>
+              <div class="file-chip"><code>_t2.nii.gz</code></div>
+              <div class="file-plus">+</div>
+              <div class="file-chip file-seg"><code>_seg.nii.gz</code><span>5. Dosya (Ground Truth)</span></div>
+            </div>
+            <p class="compare-desc">
+              Eğitim ve test ölçümünde nöroradyologların elle çizdiği <strong>5. dosya (<code>_seg.nii.gz</code>)</strong>
+              cevap anahtarı olarak kullanılır. Model tahminini bu maskeyle kıyaslayarak <em>DiceCE Loss</em> üzerinden hatasını öğrenir.
+            </p>
+          </article>
+
+          <article class="card compare-card compare-live stagger-item">
+            <div class="compare-head">
+              <span class="pill pill-navy">GERÇEK KULLANIM / CANLI TAHMİN</span>
+              <h3>Yalnızca 4 Dosya (5. Dosyayı Yapay Zekâ Üretir)</h3>
+            </div>
+            <div class="file-flow">
+              <div class="file-chip"><code>_flair.nii.gz</code></div>
+              <div class="file-chip"><code>_t1ce.nii.gz</code></div>
+              <div class="file-chip"><code>_t1.nii.gz</code></div>
+              <div class="file-chip"><code>_t2.nii.gz</code></div>
+              <div class="file-arrow">→ 3B U-Net →</div>
+              <div class="file-chip file-pred"><code>Tahmin Maskesi</code><span>WT · TC · ET</span></div>
+            </div>
+            <p class="compare-desc">
+              Klinikte veya canlı test laboratuvarında <strong>5. dosya (<code>_seg</code>) modele kesinlikle verilmez</strong>.
+              Eğitilmiş 3B Residual U-Net yalnızca 4 ham MR sekansına bakarak tümör maskesini sıfırdan kendisi üretir.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLAYT 4: T1, T1ce, T2, FLAIR VE SEG — İNTERAKTİF SEKANS REHBERİ -->
+    <section class="slide" data-slide="3" data-category="KLİNİK TEMELLER" data-title="İnteraktif MR Sekans Rehberi">
+      <div class="slide-inner">
+        <div class="slide-header stagger-item">
+          <span class="card-eyebrow">İNTERAKTİF SEKANS REHBERİ</span>
+          <h2 class="slide-title">T1, T1ce, T2, FLAIR ve SEG — Her Dosya Ne Gösterir?</h2>
+        </div>
+
+        <div class="seq-layout">
+          <div class="card seq-explorer stagger-item">
+            <div class="seq-tabs" role="tablist" aria-label="MR Sekansları">
+              <button type="button" class="seq-tab active" data-seq="flair" role="tab" aria-selected="true">
+                <span class="seq-code">FLAIR</span>
+                <span class="seq-file">_flair.nii.gz</span>
+              </button>
+              <button type="button" class="seq-tab" data-seq="t1ce" role="tab" aria-selected="false">
+                <span class="seq-code">T1ce</span>
+                <span class="seq-file">_t1ce.nii.gz</span>
+              </button>
+              <button type="button" class="seq-tab" data-seq="t1" role="tab" aria-selected="false">
+                <span class="seq-code">T1</span>
+                <span class="seq-file">_t1.nii.gz</span>
+              </button>
+              <button type="button" class="seq-tab" data-seq="t2" role="tab" aria-selected="false">
+                <span class="seq-code">T2</span>
+                <span class="seq-file">_t2.nii.gz</span>
+              </button>
+              <button type="button" class="seq-tab" data-seq="seg" role="tab" aria-selected="false">
+                <span class="seq-code">SEG</span>
+                <span class="seq-file">_seg.nii.gz</span>
+              </button>
+            </div>
+
+            <div class="seq-detail-box" id="seq-detail-box">
+              <div class="seq-detail-head">
+                <div>
+                  <span class="pill pill-navy" id="seq-detail-badge">BOS Baskılanmış Ödem Sekansı</span>
+                  <h3 id="seq-detail-title">FLAIR (_flair.nii.gz)</h3>
+                </div>
+                <span class="seq-role-tag" id="seq-detail-target">Birincil Hedef: WT (Ödem)</span>
+              </div>
+              <p class="seq-detail-desc" id="seq-detail-desc">
+                Beyin-omurilik sıvısı (BOS) baskılanmış T2 sekansıdır. Normal beyin sıvısı kararırken yalnızca tümör kaynaklı <strong>Ödem (ED)</strong> parlak kalır; <strong>Tüm Tümör (WT)</strong> sınırının belirlenmesinde birincil kaynaktır.
+              </p>
+              <div class="seq-highlights" id="seq-detail-highlights">
+                <div class="seq-hl-item"><span>Parlak Görünen</span><strong>Tümör Çevresi Ödem (ED)</strong></div>
+                <div class="seq-hl-item"><span>Koyu Görünen</span><strong>Normal BOS / Ventriküller</strong></div>
+                <div class="seq-hl-item"><span>Klinik Rol</span><strong>Maksimum Lezyon Yayılımı</strong></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card formula-card stagger-item">
+            <div class="card-header">
+              <span class="card-eyebrow">BRATS 2021 ETİKET VE BİRLEŞİM ŞEMASI</span>
+              <h3 class="card-title">Klinik Alt Bölge Formülleri</h3>
+            </div>
+
+            <div class="voxel-classes">
+              <span class="vc-chip"><code>0</code> Sağlıklı / Arka Plan</span>
+              <span class="vc-chip vc-ncr"><code>1</code> NCR (Nekrotik)</span>
+              <span class="vc-chip vc-ed"><code>2</code> ED (Ödem)</span>
+              <span class="vc-chip vc-et"><code>4→3</code> ET (Aktif Tümör)</span>
+            </div>
+
+            <div class="formula-list">
+              <div class="formula-row f-wt">
+                <div class="formula-badge">WT</div>
+                <div class="formula-info">
+                  <strong>Whole Tumor (Tüm Tümör)</strong>
+                  <span><code>ED + NCR + ET</code> — Cerrahi/radyoterapi dış sınırı</span>
+                </div>
+              </div>
+
+              <div class="formula-row f-tc">
+                <div class="formula-badge">TC</div>
+                <div class="formula-info">
+                  <strong>Tumor Core (Tümör Çekirdeği)</strong>
+                  <span><code>NCR + ET</code> — Esas rezeksiyon çekirdeği</span>
+                </div>
+              </div>
+
+              <div class="formula-row f-et">
+                <div class="formula-badge">ET</div>
+                <div class="formula-info">
+                  <strong>Enhancing Tumor (Aktif Tümör)</strong>
+                  <span><code>ET</code> — Kontrast tutan agresif proliferatif doku</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLAYT 5: VERİ SETİ PROTOKOLÜ VE 3B RESIDUAL U-NET MİMARİSİ -->
+    <section class="slide" data-slide="4" data-category="MODEL MİMARİSİ" data-title="Veri Seti & 3B Residual U-Net">
+      <div class="slide-inner">
+        <div class="slide-header stagger-item">
+          <span class="card-eyebrow">VERİ PROTOKOLÜ &amp; DERİN ÖĞRENME MİMARİSİ</span>
+          <h2 class="slide-title">BraTS 2021 Protokolü ve 3B Residual U-Net Mimarisi</h2>
+        </div>
+
+        <div class="arch-layout">
+          <div class="arch-left">
+            <article class="card stagger-item">
+              <div class="card-header">
+                <span class="card-eyebrow">VERİ SETİ PROTOKOLÜ</span>
+                <h3 class="card-title">BraTS 2021 Çok Sekanslı MR</h3>
+              </div>
+              <ul class="spec-list">
+                <li><span>Toplam Etiketli Vaka</span><strong>1.251 Hasta</strong></li>
+                <li><span>Hasta Bazlı Bölünme</span><strong>875 Eğitim / 187 Doğrulama / 189 Test</strong></li>
+                <li><span>Girdi Kanal Sırası</span><strong>[FLAIR, T1ce, T1, T2]</strong></li>
+                <li><span>Hacim &amp; Voksel Boyutu</span><strong>240 × 240 × 155 · 1.0 mm³</strong></li>
+              </ul>
+            </article>
+
+            <article class="card stagger-item">
+              <div class="card-header">
+                <span class="card-eyebrow">EĞİTİM HİPERPARAMETRELERİ</span>
+                <h3 class="card-title">MONAI 3B U-Net Yapılandırması</h3>
+              </div>
+              <ul class="spec-list">
+                <li><span>3B Yama (Patch) &amp; Norm</span><strong>128 × 128 × 128 · InstanceNorm3d</strong></li>
+                <li><span>Kayıp &amp; Optimizasyon</span><strong>DiceCELoss · AdamW (lr = 1e-4)</strong></li>
+                <li><span>Öğrenme Oranı Planı</span><strong>CosineAnnealingLR (50 Epoch)</strong></li>
+                <li><span>Donanım &amp; Hassasiyet</span><strong>NVIDIA A100 40GB · bfloat16</strong></li>
+              </ul>
+            </article>
+          </div>
+
+          <div class="card unet-card stagger-item">
+            <div class="unet-card-head">
+              <div>
+                <span class="card-eyebrow">ENCODER → BOTTLENECK → DECODER</span>
+                <h3 class="card-title">3B Residual U-Net Akış Diyagramı</h3>
+              </div>
+              <span class="pill pill-navy">19.22M Parametre · 2 Res-Unit/Blok</span>
+            </div>
+
+            <svg class="unet-svg" viewBox="0 0 640 370" role="img" aria-label="3B Residual U-Net Mimari Diyagramı">
+              <defs>
+                <marker id="arrowNavy" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#183A63"/>
+                </marker>
+                <marker id="arrowAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#C87D32"/>
+                </marker>
+              </defs>
+
+              <rect x="14" y="24" width="84" height="44" rx="8" fill="#FAF7F2" stroke="#183A63" stroke-width="1.6"/>
+              <text x="56" y="43" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="11" font-weight="700" fill="#183A63">GİRDİ</text>
+              <text x="56" y="58" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" fill="#5A6472">4 × 128³</text>
+              <line x1="98" y1="46" x2="124" y2="46" stroke="#183A63" stroke-width="1.8" marker-end="url(#arrowNavy)"/>
+
+              <g class="unet-enc">
+                <rect x="128" y="24" width="76" height="44" rx="8" fill="#183A63"/>
+                <text x="166" y="44" text-anchor="middle" font-size="12" font-weight="700" fill="#FFFFFF">32 ch</text>
+                <text x="166" y="59" text-anchor="middle" font-size="9.5" fill="#CBD5E1">128³</text>
+
+                <rect x="150" y="92" width="76" height="44" rx="8" fill="#1F4A7C"/>
+                <text x="188" y="112" text-anchor="middle" font-size="12" font-weight="700" fill="#FFFFFF">64 ch</text>
+                <text x="188" y="127" text-anchor="middle" font-size="9.5" fill="#CBD5E1">64³</text>
+
+                <rect x="172" y="160" width="76" height="44" rx="8" fill="#275B96"/>
+                <text x="210" y="180" text-anchor="middle" font-size="12" font-weight="700" fill="#FFFFFF">128 ch</text>
+                <text x="210" y="195" text-anchor="middle" font-size="9.5" fill="#CBD5E1">32³</text>
+
+                <rect x="194" y="228" width="76" height="44" rx="8" fill="#2F6DB0"/>
+                <text x="232" y="248" text-anchor="middle" font-size="12" font-weight="700" fill="#FFFFFF">256 ch</text>
+                <text x="232" y="263" text-anchor="middle" font-size="9.5" fill="#CBD5E1">16³</text>
+              </g>
+
+              <path d="M 166 68 L 166 90" stroke="#183A63" stroke-width="1.8" marker-end="url(#arrowNavy)"/>
+              <path d="M 188 136 L 188 158" stroke="#183A63" stroke-width="1.8" marker-end="url(#arrowNavy)"/>
+              <path d="M 210 204 L 210 226" stroke="#183A63" stroke-width="1.8" marker-end="url(#arrowNavy)"/>
+              <path d="M 232 272 L 265 304" stroke="#183A63" stroke-width="1.8" marker-end="url(#arrowNavy)"/>
+
+              <rect x="266" y="294" width="112" height="52" rx="10" fill="#C87D32"/>
+              <text x="322" y="317" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="12.5" font-weight="800" fill="#FFFFFF">BOTTLENECK</text>
+              <text x="322" y="334" text-anchor="middle" font-size="10.5" fill="#FFF7ED">512 ch · 8³</text>
+
+              <path d="M 378 304 L 408 274" stroke="#183A63" stroke-width="1.8" marker-end="url(#arrowNavy)"/>
+              <path d="M 434 228 L 434 206" stroke="#183A63" stroke-width="1.8" marker-end="url(#arrowNavy)"/>
+              <path d="M 456 160 L 456 138" stroke="#183A63" stroke-width="1.8" marker-end="url(#arrowNavy)"/>
+              <path d="M 478 92 L 478 70" stroke="#183A63" stroke-width="1.8" marker-end="url(#arrowNavy)"/>
+
+              <g class="unet-dec">
+                <rect x="374" y="228" width="76" height="44" rx="8" fill="#2F6DB0"/>
+                <text x="412" y="248" text-anchor="middle" font-size="12" font-weight="700" fill="#FFFFFF">256 ch</text>
+                <text x="412" y="263" text-anchor="middle" font-size="9.5" fill="#CBD5E1">16³</text>
+
+                <rect x="396" y="160" width="76" height="44" rx="8" fill="#275B96"/>
+                <text x="434" y="180" text-anchor="middle" font-size="12" font-weight="700" fill="#FFFFFF">128 ch</text>
+                <text x="434" y="195" text-anchor="middle" font-size="9.5" fill="#CBD5E1">32³</text>
+
+                <rect x="418" y="92" width="76" height="44" rx="8" fill="#1F4A7C"/>
+                <text x="456" y="112" text-anchor="middle" font-size="12" font-weight="700" fill="#FFFFFF">64 ch</text>
+                <text x="456" y="127" text-anchor="middle" font-size="9.5" fill="#CBD5E1">64³</text>
+
+                <rect x="440" y="24" width="76" height="44" rx="8" fill="#183A63"/>
+                <text x="478" y="44" text-anchor="middle" font-size="12" font-weight="700" fill="#FFFFFF">32 ch</text>
+                <text x="478" y="59" text-anchor="middle" font-size="9.5" fill="#CBD5E1">128³</text>
+              </g>
+
+              <g class="skip-lines" stroke="#C87D32" stroke-width="2" stroke-dasharray="6 4" fill="none">
+                <line x1="204" y1="46" x2="436" y2="46" marker-end="url(#arrowAmber)"/>
+                <line x1="226" y1="114" x2="414" y2="114" marker-end="url(#arrowAmber)"/>
+                <line x1="248" y1="182" x2="392" y2="182" marker-end="url(#arrowAmber)"/>
+                <line x1="270" y1="250" x2="370" y2="250" marker-end="url(#arrowAmber)"/>
+              </g>
+              <text x="320" y="38" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" font-weight="700" fill="#B45309">Skip Connections (İnce Sınır Aktarımı)</text>
+
+              <line x1="516" y1="46" x2="540" y2="46" stroke="#183A63" stroke-width="1.8" marker-end="url(#arrowNavy)"/>
+              <rect x="544" y="20" width="86" height="52" rx="8" fill="#F0FDF4" stroke="#10B981" stroke-width="1.8"/>
+              <text x="587" y="40" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="11" font-weight="800" fill="#065F46">ÇIKTI</text>
+              <text x="587" y="54" text-anchor="middle" font-size="9.5" fill="#047857">3 × 128³</text>
+              <text x="587" y="66" text-anchor="middle" font-size="9" font-weight="700" fill="#047857">TC · WT · ET</text>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLAYT 6: 50 EPOCH EĞİTİM ANALİZİ VE ÖĞRENME EĞRİLERİ -->
+    <section class="slide" data-slide="5" data-category="EĞİTİM ANALİZİ" data-title="50 Epoch Eğitim & Öğrenme Eğrileri">
+      <div class="slide-inner">
+        <div class="slide-header slide-header-row stagger-item">
+          <div>
+            <span class="card-eyebrow">50 EPOCH EĞİTİM ANALİZİ</span>
+            <h2 class="slide-title">Öğrenme Eğrileri ve Kilometre Taşları</h2>
+          </div>
+          <div class="header-actions-inline">
+            <span class="source-pill" id="training-source-badge">Canlı Veri: training_log.csv (50 Epoch)</span>
+            <button type="button" id="btn-open-epoch-modal" class="btn-outline">
+              Tüm 50 Epoch Tablosunu Aç
+            </button>
+          </div>
+        </div>
+
+        <div class="charts-grid stagger-item">
+          <div class="card chart-card">
+            <div class="chart-head">
+              <h3>Eğitim Kaybı (DiceCE Loss)</h3>
+              <span class="chart-sub">Epoch 1 → 50 yakınsama eğrisi</span>
+            </div>
+            <div class="chart-wrap">
+              <canvas id="lossChart"></canvas>
+            </div>
+          </div>
+          <div class="card chart-card">
+            <div class="chart-head">
+              <h3>Doğrulama Dice Skorları (WT / TC / ET / Mean)</h3>
+              <span class="chart-sub">Alt bölgelere göre doğrulama başarısı</span>
+            </div>
+            <div class="chart-wrap">
+              <canvas id="diceChart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <div class="milestones-grid stagger-item" id="milestones-grid"></div>
+      </div>
+    </section>
+
+    <!-- SLAYT 7: BAĞIMSIZ TEST SETİ PERFORMANSI (189 GÖRÜLMEMİŞ HASTA) -->
+    <section class="slide" data-slide="6" data-category="TEST PERFORMANSI" data-title="Bağımsız Test Seti (189 Hasta)">
+      <div class="slide-inner">
+        <div class="slide-header stagger-item">
+          <span class="card-eyebrow">BAĞIMSIZ TEST DEĞERLENDİRMESİ</span>
+          <h2 class="slide-title" id="test-summary-title">Bağımsız Test Seti Performansı — 189 Görülmemiş Hasta</h2>
+        </div>
+
+        <div class="kpi-grid stagger-item" id="test-summary-card">
+          <div class="kpi-card kpi-primary">
+            <div class="kpi-label">Test Ortalama Dice</div>
+            <div class="kpi-value" id="test-mean-dice">0.8782</div>
+            <div class="kpi-meta">189 görülmemiş hasta ortalaması</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Test Medyan Dice</div>
+            <div class="kpi-value" id="test-median-dice">0.9202</div>
+            <div class="kpi-meta">Tipik klinik vaka performansı</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">WT / TC / ET Ortalama</div>
+            <div class="kpi-value kpi-value-sm" id="test-sub-dice">0.912 / 0.893 / 0.830</div>
+            <div class="kpi-meta">Alt bölge bazlı test skorları</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Yüksek Başarı Oranı</div>
+            <div class="kpi-value kpi-value-sm" id="test-above-90">%63 (≥0.90) · %87.3 (≥0.80)</div>
+            <div class="kpi-meta">Klinik doğruluk eşiği dağılımı</div>
+          </div>
+        </div>
+
+        <div class="cases-section-head stagger-item">
+          <h3>Seçilmiş 4 Görülmemiş Test Vakası (Canlı 3B İnceleme)</h3>
+          <span class="muted-text">Bir vakaya tıkladığınızda Slayt 8'e geçer ve 3B U-Net canlı çıkarım yapar</span>
+        </div>
+
+        <div class="cases-grid">
+          <article class="card case-card case-high stagger-item">
+            <div class="case-top">
+              <span class="case-id">BraTS2021_01374</span>
+              <span class="case-score score-good">Dice 0.9751</span>
+            </div>
+            <p class="case-note">Yüksek kontrastlı, milimetrik sınır uyumu gösteren başarılı tümör segmentasyonu.</p>
+            <button type="button" class="btn-outline btn-case-inspect" data-inspect-patient="BraTS2021_01374">
+              3B Laboratuvarda İncele →
+            </button>
+          </article>
+
+          <article class="card case-card case-high stagger-item">
+            <div class="case-top">
+              <span class="case-id">BraTS2021_01564</span>
+              <span class="case-score score-good">Dice 0.9712</span>
+            </div>
+            <p class="case-note">Geniş çevresel ödem ve net kontrast tutan aktif halka (ET) ayrımı.</p>
+            <button type="button" class="btn-outline btn-case-inspect" data-inspect-patient="BraTS2021_01564">
+              3B Laboratuvarda İncele →
+            </button>
+          </article>
+
+          <article class="card case-card case-mid stagger-item">
+            <div class="case-top">
+              <span class="case-id">BraTS2021_01313</span>
+              <span class="case-score score-navy">Dice 0.9202</span>
+            </div>
+            <p class="case-note">Medyan / tipik büyük hacimli vaka (~173.7 mL toplam tümör hacmi).</p>
+            <button type="button" class="btn-outline btn-case-inspect" data-inspect-patient="BraTS2021_01313">
+              3B Laboratuvarda İncele →
+            </button>
+          </article>
+
+          <article class="card case-card case-hard stagger-item">
+            <div class="case-top">
+              <span class="case-id">BraTS2021_01502</span>
+              <span class="case-score score-warn">Dice 0.4591</span>
+            </div>
+            <p class="case-note">Zorlu düşük kontrastlı ve aktif tümörsüz vaka; sınır durumlar için akademik dürüstlük örneği.</p>
+            <button type="button" class="btn-outline btn-case-inspect" data-inspect-patient="BraTS2021_01502">
+              3B Laboratuvarda İncele →
+            </button>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLAYT 8: DOKTOR MASKESİ VS. 3B U-NET FARK ANALİZİ (YENİ) -->
+    <section class="slide" data-slide="7" data-category="DOKTOR VS MODEL" data-title="Doktor Maskesi vs. Model Fark Analizi">
+      <div class="slide-inner slide-inner-fill">
+        <div class="slide-header slide-header-row stagger-item">
+          <div>
+            <span class="card-eyebrow">NİTEL &amp; NİCEL KARŞILAŞTIRMA</span>
+            <h2 class="slide-title">Doktor Çizimi (Ground Truth) vs. 3B U-Net Tahmini — Fark Analizi</h2>
+          </div>
+          <div class="diff-tabs" role="tablist" aria-label="Karşılaştırma Vakaları">
+            <button type="button" class="diff-tab active" data-diff-case="01374" role="tab" aria-selected="true">
+              <span class="dot dot-wt"></span> Başarılı Vaka: BraTS2021_01374 (Dice 0.9751)
+            </button>
+            <button type="button" class="diff-tab" data-diff-case="01502" role="tab" aria-selected="false">
+              <span class="dot dot-et"></span> Zorlu Vaka: BraTS2021_01502 (Dice 0.4591)
+            </button>
+          </div>
+        </div>
+
+        <!-- 5-Panel Comparison Visual -->
+        <div class="card diff-visual-card stagger-item">
+          <div class="diff-img-wrap">
+            <img id="diff-case-img" src="/static/assets/compare_01374.jpg" alt="Doktor Maskesi ve 3B U-Net Fark Haritası Karşılaştırması" />
+          </div>
+          <div class="diff-legend-strip">
+            <div class="diff-legend-group">
+              <span class="diff-legend-title">Fark Haritası Renkleri (5. Panel):</span>
+              <span class="legend-chip"><i class="dot dot-wt"></i><strong>Yeşil (TP):</strong> Doktor &amp; Model Hemfikir</span>
+              <span class="legend-chip"><i class="dot dot-tc"></i><strong>Kırmızı (FN):</strong> Modelin Kaçırdığı (Eksik)</span>
+              <span class="legend-chip"><i class="dot dot-fp"></i><strong>Mavi (FP):</strong> Modelin Fazla İşaretlediği</span>
+            </div>
+            <button type="button" class="btn-outline btn-sm" id="btn-diff-inspect-3d" data-inspect-patient="BraTS2021_01374">
+              Bu Vakayı 3B Laboratuvarda İncele →
+            </button>
+          </div>
+        </div>
+
+        <!-- Detailed Clinical & Technical Breakdown -->
+        <div class="diff-analysis-grid stagger-item" id="diff-analysis-grid">
+          <article class="card diff-info-card">
+            <span class="card-eyebrow">HACİM &amp; DİCE KIYASLAMASI</span>
+            <h3 id="diff-stat-title">Gerçek 140.46 mL vs. Tahmin 142.20 mL (+%1.2 Fark)</h3>
+            <p id="diff-stat-desc">
+              <strong>WT: 0.976 · TC: 0.988 · ET: 0.962</strong>. Tümör çekirdeği ve kontrast tutan aktif halka doktor çizimiyle neredeyse birebir örtüşmektedir.
+            </p>
+          </article>
+
+          <article class="card diff-info-card">
+            <span class="card-eyebrow">NEDEN BU SONUÇ ÇIKTI?</span>
+            <h3 id="diff-why-title">Yüksek Kontrast ve Keskin Sınırlar</h3>
+            <p id="diff-why-desc">
+              T1ce sekansında Gadolinyum tutan aktif çeper parlak ve net, FLAIR'da ise ödem dokusu sağlıklı beyinden keskin şekilde ayrılıyor. Bu sayede 3B U-Net 5. panelde neredeyse tamamen <strong>Yeşil (TP)</strong> üretiyor.
+            </p>
+          </article>
+
+          <article class="card diff-info-card">
+            <span class="card-eyebrow">KLİNİK YORUM &amp; SINIR FARKLARI</span>
+            <h3 id="diff-clinical-title">Yalnızca Milimetrik Kenar Geçişleri</h3>
+            <p id="diff-clinical-desc">
+              Fark haritasında görülen çok ince mavi (FP) ve kırmızı (FN) pikseller yalnızca 1–2 mm'lik dış ödem sınır geçişlerindedir; cerrahi planlama ve hacim takibi açısından klinik eşdeğerlik taşır.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLAYT 9: CANLI 3B TÜMÖR LABORATUVARI (MEVCUT 3B YAPI KORUNDU) -->
+    <section class="slide slide-lab" data-slide="8" data-category="CANLI 3B LABORATUVAR" data-title="Canlı 3B Tümör Laboratuvarı">
+      <div class="slide-inner slide-inner-lab">
+        <div class="lab-top-strip">
+          <div class="lab-title-group">
+            <h2 class="slide-title-sm">Canlı 3B Tümör Laboratuvarı</h2>
+            <span class="lab-status-pill" id="lab-status-pill">Hazır — Bir test hastası seçin veya 4 MR dosyası yükleyin</span>
+          </div>
+          <button type="button" class="btn-outline btn-sm" data-goto="9">
+            2B Aksiyal Kesitleri İncele →
+          </button>
+        </div>
+
+        <div class="lab-grid" id="lab-grid">
+          <aside class="card lab-sidebar" id="lab-sidebar">
+            <div class="sidebar-block">
+              <h3 class="sidebar-title">1. Hazır Test Hastaları (Görülmemiş)</h3>
+              <p class="sidebar-desc">
+                Modele yalnızca <strong>FLAIR, T1ce, T1, T2</strong> verilir; doktor maskesi kullanılmaz.
+              </p>
+              <div class="demo-list" id="demo-patients-list">
+                <div class="muted-text">Hastalar yükleniyor…</div>
+              </div>
+            </div>
+
+            <hr class="divider" />
+
+            <div class="sidebar-block">
+              <h3 class="sidebar-title">2. Kendi MR Dosyalarını Yükle</h3>
+              <p class="sidebar-desc">4 adet <code>.nii.gz</code> sekansını seçin veya bırakın.</p>
+              <form id="upload-form" class="upload-form">
+                <label class="drop-slot" data-key="flair">
+                  <input type="file" name="flair" accept=".nii,.nii.gz,.gz" required />
+                  <span class="slot-tag">FLAIR</span>
+                  <span class="slot-name">Dosya seç veya bırak</span>
+                </label>
+                <label class="drop-slot" data-key="t1ce">
+                  <input type="file" name="t1ce" accept=".nii,.nii.gz,.gz" required />
+                  <span class="slot-tag">T1ce</span>
+                  <span class="slot-name">Dosya seç veya bırak</span>
+                </label>
+                <label class="drop-slot" data-key="t1">
+                  <input type="file" name="t1" accept=".nii,.nii.gz,.gz" required />
+                  <span class="slot-tag">T1</span>
+                  <span class="slot-name">Dosya seç veya bırak</span>
+                </label>
+                <label class="drop-slot" data-key="t2">
+                  <input type="file" name="t2" accept=".nii,.nii.gz,.gz" required />
+                  <span class="slot-tag">T2</span>
+                  <span class="slot-name">Dosya seç veya bırak</span>
+                </label>
+                <button type="submit" class="btn-primary" id="btn-run-upload">
+                  3B Analizi Başlat
+                </button>
+              </form>
+            </div>
+          </aside>
+
+          <div class="studio-wrapper" id="studio-wrapper">
+            <div class="studio-box" id="studio-box">
+              <div class="studio-top-bar">
+                <div class="studio-patient-badge">
+                  <span class="live-dot"></span>
+                  <span id="studio-patient-name">3B Sahne Bekleniyor</span>
+                </div>
+                <div class="studio-top-actions">
+                  <button id="btn-pulse" class="studio-btn active" title="Aktif tümör parlama animasyonu">
+                    ✦ Parlama
+                  </button>
+                  <button id="btn-autorotate" class="studio-btn active" title="Otomatik 360° döndürme">
+                    ↻ 360° Dönüş
+                  </button>
+                  <button id="btn-reset-cam" class="studio-btn" title="Kamerayı sıfırla">
+                    ⌖ Sıfırla
+                  </button>
+                  <button id="btn-studio-fullscreen" class="studio-btn" title="Sunum / Tam Ekran">
+                    ⛶ Tam Ekran
+                  </button>
+                </div>
+              </div>
+
+              <div id="three-canvas-container" class="three-container"></div>
+
+              <div class="studio-empty" id="studio-empty">
+                <div class="empty-orb"></div>
+                <h3>3B İnteraktif Beyin ve Tümör Sahnesi</h3>
+                <p>Soldaki listeden bir BraTS 2021 test hastasına tıklayın; 3B U-Net canlı tahmin yapıp şeffaf cam beyin içinde parlayan tümör katmanlarını oluşturacaktır.</p>
+              </div>
+
+              <div class="studio-loading hidden" id="studio-loading">
+                <div class="spinner"></div>
+                <h4 id="loading-title">3B U-Net Analizi Çalışıyor…</h4>
+                <div class="loading-stages" id="loading-stages">
+                  <span class="stage active" data-stage="0">1. Ön İşleme</span>
+                  <span class="stage-arrow">→</span>
+                  <span class="stage" data-stage="1">2. 3B U-Net Tahmini</span>
+                  <span class="stage-arrow">→</span>
+                  <span class="stage" data-stage="2">3. 3B Mesh Üretimi</span>
+                </div>
+              </div>
+
+              <div class="studio-bottom-bar">
+                <div class="layer-toggles">
+                  <label class="toggle-chip">
+                    <input type="checkbox" id="toggle-brain" checked />
+                    <span class="chip-swatch swatch-brain"></span>
+                    <span>Beyin Kabuğu</span>
+                  </label>
+                  <label class="toggle-chip">
+                    <input type="checkbox" id="toggle-edema" checked />
+                    <span class="chip-swatch swatch-ed"></span>
+                    <span>Ödem (ED)</span>
+                  </label>
+                  <label class="toggle-chip">
+                    <input type="checkbox" id="toggle-core" checked />
+                    <span class="chip-swatch swatch-ncr"></span>
+                    <span>Çekirdek (NCR)</span>
+                  </label>
+                  <label class="toggle-chip">
+                    <input type="checkbox" id="toggle-enhancing" checked />
+                    <span class="chip-swatch swatch-et"></span>
+                    <span>Aktif Tümör (ET)</span>
+                  </label>
+                </div>
+                <div class="opacity-control">
+                  <label for="brain-opacity-slider">Beyin Şeffaflığı: <strong id="brain-opacity-val">22%</strong></label>
+                  <input type="range" id="brain-opacity-slider" min="5" max="80" value="22" />
+                </div>
+              </div>
+            </div>
+
+            <div class="results-panel hidden" id="results-panel">
+              <div class="metrics-strip">
+                <div class="metric-card">
+                  <span class="metric-label"><span class="dot dot-wt"></span>Toplam Tümör (WT)</span>
+                  <strong class="metric-val" id="res-wt-ml">—</strong>
+                  <span class="metric-sub" id="res-ed-ml">Ödem: —</span>
+                </div>
+                <div class="metric-card">
+                  <span class="metric-label"><span class="dot dot-tc"></span>Tümör Çekirdeği (TC)</span>
+                  <strong class="metric-val" id="res-tc-ml">—</strong>
+                  <span class="metric-sub" id="res-ncr-ml">Nekrotik: —</span>
+                </div>
+                <div class="metric-card">
+                  <span class="metric-label"><span class="dot dot-et"></span>Aktif Tümör (ET)</span>
+                  <strong class="metric-val" id="res-et-ml">—</strong>
+                  <span class="metric-sub">Kontrast Tutan Doku</span>
+                </div>
+                <div class="metric-card">
+                  <span class="metric-label">3B Tümör Boyutları</span>
+                  <strong class="metric-val" id="res-dims">—</strong>
+                  <span class="metric-sub">X × Y × Z (mm)</span>
+                </div>
+                <div class="metric-card">
+                  <span class="metric-label">Tahmin Süresi</span>
+                  <strong class="metric-val" id="res-time">—</strong>
+                  <span class="metric-sub" id="res-device">—</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLAYT 10: 2B AKSİYAL KESİT İNCELEYİCİ -->
+    <section class="slide" data-slide="9" data-category="2B RADYOLOJİ KESİTİ" data-title="2B Aksiyal Kesit İnceleyici">
+      <div class="slide-inner slide-inner-fill">
+        <div class="slide-header slide-header-row stagger-item">
+          <div>
+            <span class="card-eyebrow">RADYOLOJİK KESİT DOĞRULAMA</span>
+            <h2 class="slide-title">2B Aksiyal Kesit İnceleyici</h2>
+          </div>
+          <div class="slice-top-actions">
+            <div class="active-patient-pill" id="slice-patient-summary">
+              Aktif Hasta: <strong>Seçilmedi</strong>
+            </div>
+            <div class="slice-quick-switch" id="slice-quick-switch"></div>
+            <button type="button" class="btn-outline btn-sm" data-goto="8">
+              ← 3B Görünüme Dön
+            </button>
+          </div>
+        </div>
+
+        <div class="card slice-empty-card" id="slice-empty-state">
+          <h3>Henüz Bir Hasta Analiz Edilmedi</h3>
+          <p class="muted-text">2B aksiyal kesitleri görüntülemek için yukarıdan bir test hastasına tıklayın veya Slayt 9'daki 3B Laboratuvardan analiz başlatın.</p>
+          <button type="button" class="btn-primary btn-auto" data-goto="8">3B Laboratuvara Git</button>
+        </div>
+
+        <div class="card slice-card slice-stage-card hidden" id="slice-content-card">
+          <div class="slice-toolbar">
+            <div class="slice-legend-bar">
+              <span class="legend-chip"><i class="dot dot-wt"></i>Ödem (ED)</span>
+              <span class="legend-chip"><i class="dot dot-tc"></i>Nekrotik Çekirdek (NCR)</span>
+              <span class="legend-chip"><i class="dot dot-et"></i>Aktif Tümör (ET)</span>
+            </div>
+            <div class="slice-slider-wrap">
+              <label for="slice-z-slider">Kesit Z: <strong id="slice-z-label">0 / 0</strong></label>
+              <input type="range" id="slice-z-slider" min="0" max="154" value="77" />
+              <button type="button" id="btn-best-slice" class="btn-subtle">En Geniş Kesite Git</button>
+            </div>
+          </div>
+
+          <div class="slice-grid">
+            <figure class="slice-box">
+              <div class="slice-img-frame"><img id="img-slice-flair" alt="FLAIR kesiti" /></div>
+              <figcaption>
+                <span>FLAIR</span>
+                <span class="cap-sub">Ödem Hassas (BOS Baskılı)</span>
+              </figcaption>
+            </figure>
+            <figure class="slice-box">
+              <div class="slice-img-frame"><img id="img-slice-t1ce" alt="T1ce kesiti" /></div>
+              <figcaption>
+                <span>T1ce</span>
+                <span class="cap-sub">Gadolinyum Kontrastlı Aktif Doku</span>
+              </figcaption>
+            </figure>
+            <figure class="slice-box slice-box-highlight">
+              <div class="slice-img-frame"><img id="img-slice-overlay" alt="Model Maskesi Bindirilmiş FLAIR" /></div>
+              <figcaption>
+                <span>FLAIR + 3B U-Net Maskesi</span>
+                <span class="legend-inline">
+                  <i class="dot dot-wt"></i>ED
+                  <i class="dot dot-tc"></i>NCR
+                  <i class="dot dot-et"></i>ET
+                </span>
+              </figcaption>
+            </figure>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- BOTTOM PRESENTATION BAR -->
+  <footer class="deck-bottombar" id="deck-bottombar">
+    <button type="button" id="btn-prev-slide" class="bottom-nav-btn">← Önceki Slayt</button>
+    <div class="slide-dots" id="slide-dots" role="tablist" aria-label="Slaytlar"></div>
+    <div class="bottom-right">
+      <span class="kbd-hint">← → Gezinme • G Harita • F Tam Ekran</span>
+      <button type="button" id="btn-next-slide" class="bottom-nav-btn bottom-nav-primary">Sonraki Slayt →</button>
+    </div>
+  </footer>
+
+  <!-- MODAL 1: SLIDE OVERVIEW GRID (G / ESC) -->
+  <div class="modal-backdrop hidden" id="overview-modal" role="dialog" aria-modal="true" aria-label="Slayt Haritası">
+    <div class="modal-panel overview-panel">
+      <div class="modal-header">
+        <div>
+          <span class="card-eyebrow">SUNUM HARİTASI</span>
+          <h3>Tüm Slaytlar (01 – 10)</h3>
+        </div>
+        <button type="button" id="btn-close-overview" class="btn-subtle">Kapat (Esc)</button>
+      </div>
+      <div class="overview-grid" id="overview-grid"></div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: FULL 50-EPOCH TABLE (FROM SLIDE 6) -->
+  <div class="modal-backdrop hidden" id="epoch-modal" role="dialog" aria-modal="true" aria-label="50 Epoch Eğitim Tablosu">
+    <div class="modal-panel epoch-panel">
+      <div class="modal-header">
+        <div>
+          <span class="card-eyebrow">DETAYLI LOG KAYDI</span>
+          <h3>Epoch Bazlı Eğitim ve Doğrulama Tablosu</h3>
+        </div>
+        <div class="modal-header-actions">
+          <button type="button" id="btn-toggle-all-epochs" class="btn-subtle">Tüm 50 Epoch'u Göster</button>
+          <button type="button" id="btn-close-epoch-modal" class="btn-outline btn-sm">Kapat</button>
+        </div>
+      </div>
+      <div class="table-scroll">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Epoch</th>
+              <th>Train Loss</th>
+              <th>Mean Dice</th>
+              <th>WT Dice</th>
+              <th>TC Dice</th>
+              <th>ET Dice</th>
+              <th>Learning Rate</th>
+            </tr>
+          </thead>
+          <tbody id="epoch-table-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/static/app.js?v=4"></script>
+</body>
+</html>
